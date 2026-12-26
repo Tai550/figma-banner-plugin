@@ -57,9 +57,12 @@ jobs:
                          "--entrypoint", "/app/llama-completion", image, "-m", "/review/model.gguf",
                          "-f", "/review/input.txt", "--json-schema-file", "/review/schema.json",
                          "-c", "8192", "-n", "600", "-t", "2", "--temp", "0", "--seed", "7",
-                         "--no-warmup", "--no-escape", "--no-conversation", "--no-display-prompt", "--log-disable"]
+                         "--no-warmup", "--no-escape", "--no-conversation", "--no-display-prompt"]
                   out = subprocess.run(cmd, env=env, capture_output=True, timeout=400, check=True)
-                  return json.loads(out.stdout.decode().strip())
+                  txt = out.stdout.decode().strip()
+                  if not txt:
+                      print("EMPTY STDOUT; STDERR:", out.stderr.decode(errors="replace")[-3000:], flush=True)
+                  return json.loads(txt)
 
 
           samples = [
